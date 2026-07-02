@@ -1,0 +1,737 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="py-lg-10 py-8 leaf-section">
+
+    <div class="container">
+
+        <!-- Header -->
+        <div class="card border-0 shadow-sm rounded-5 mb-4 overflow-hidden hero-card">
+            <div class="card-body p-4 p-lg-5">
+
+                <div class="row align-items-center">
+
+                    <!-- Header Text -->
+                    <div class="col-lg-8">
+
+                        <div class="d-flex align-items-center">
+
+                            <!-- Logo -->
+                            <div class="flex-shrink-0 me-4">
+
+                                <img src="{{ url_for('static', filename='images/logo-daun.png') }}" alt="Logo Daun"
+                                    class="img-fluid" style="
+                                width:140px;
+                                height:140px;
+                                object-fit:contain;
+                                filter: drop-shadow(0 4px 12px rgba(0,0,0,.15));
+                            ">
+
+                            </div>
+
+                            <!-- Text -->
+                            <div>
+
+                                <span class="eyebrow-badge mb-2">🌿 Sistem CBIR Etnofarmaka</span>
+
+                                <h4 class="fw-bold text-success mb-2 display-6">
+                                    Identifikasi Daun Tanaman Obat
+                                </h4>
+
+                                <h4 class="fw-normal mb-3 text-secondary-emphasis">
+                                    Berbasis Etnofarmaka Kalimantan Barat Menggunakan CBIR
+                                </h4>
+
+                                <p class="text-muted fs-5 mb-0">
+                                    Unggah gambar daun tanaman obat dan sistem akan mencari
+                                    serta menampilkan daun yang paling mirip berdasarkan
+                                    fitur warna, tekstur, dan bentuk.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Hero Image -->
+                    <div class="col-lg-4 text-center mt-4 mt-lg-0">
+
+                        <img src="{{ url_for('static', filename='images/hero.png') }}" alt="Hero" class="img-fluid"
+                            style="max-height:220px;">
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+
+
+        <!-- Main Content -->
+        <div class="row g-4">
+
+            <!-- Upload Area -->
+            <div class="col-lg-4">
+
+                <div class="card border-0 shadow-sm rounded-5 h-100">
+
+                    <div class="card-body p-4">
+
+                        <h4 class="fw-bold text-success mb-4">
+                            <span class="step-badge">1</span> Upload Gambar Daun
+                        </h4>
+
+                        <form id="uploadForm" action="{{ url_for('upload') }}" method="POST"
+                            enctype="multipart/form-data">
+
+                            <div class="border border-2 rounded-4 text-center p-4 mb-4 upload-dropzone"
+                                style="border-style:dashed !important;">
+
+                                {% if query_image %}
+
+                                <img id="preview" src="/{{ query_image }}" class="img-fluid rounded-3"
+                                    style="max-height:250px;">
+
+                                {% else %}
+
+                                <img id="preview" src="{{ url_for('static', filename='images/nunggu.png') }}"
+                                    class="img-fluid rounded-3" style="max-height:250px;">
+
+                                {% endif %}
+
+                            </div>
+
+                            <input type="file" name="image" id="imageInput" class="form-control mb-3"
+                                accept=".jpg,.jpeg,.png" required>
+
+                            <small class="text-muted">
+                                Format: JPG, JPEG, PNG
+                            </small>
+
+                            <hr>
+
+                            <h6 class="fw-bold mb-3">
+                                Informasi Gambar
+                            </h6>
+
+                            <table class="table table-borderless table-sm info-table">
+
+                                <tr>
+                                    <td>Nama File</td>
+                                    <td id="fileName">-</td>
+                                </tr>
+
+                                <tr>
+                                    <td>Tipe</td>
+                                    <td id="fileType">-</td>
+                                </tr>
+
+                                <tr>
+                                    <td>Ukuran</td>
+                                    <td id="fileSize">-</td>
+                                </tr>
+
+                            </table>
+
+                            <button type="submit" class="btn btn-success w-100 mt-3 btn-cari">
+
+                                Cari Kemiripan
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Result Preview -->
+            <div class="col-lg-8">
+
+                <div class="card border-0 shadow-sm rounded-5">
+
+                    <div class="card-body p-4">
+
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+
+                            <h4 class="fw-bold text-success mb-0">
+                                <span class="step-badge">2</span> Hasil Pencarian
+                            </h4>
+
+                            <span class="badge result-count-badge">
+                                Top 5 Kemiripan
+                            </span>
+
+                        </div>
+
+                        <div class="row g-3">
+
+                            {% if results %}
+
+                            {% for item in results %}
+
+                            {% set class_name = item.path.replace('\\','/').split('/')[-3] %}
+
+                            <div class="col-md-4">
+
+                                <div
+                                    class="card border-0 rounded-4 shadow-sm h-100 overflow-hidden result-card {% if loop.index == 1 %}result-card-top{% endif %}">
+
+                                    <div class="position-relative">
+
+                                        <img src="{{ item.web_path }}" class="card-img-top result-img"
+                                            style="height:220px; object-fit:cover;">
+
+                                        {% if loop.index == 1 %}
+
+                                        <span
+                                            class="badge result-badge-top position-absolute top-0 start-0 m-2 color-white">
+                                            Kemiripan Tertinggi
+                                        </span>
+
+                                        {% else %}
+
+                                        <span class="badge result-badge position-absolute top-0 start-0 m-2">
+                                            Top {{ loop.index }}
+                                        </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                    <div class="card-body text-center">
+
+                                        <h6 class="mt-1 mb-1 fw-bold">
+                                            {{ class_name.replace('_', ' ').title() }}
+                                        </h6>
+
+                                        <small class="text-muted">
+                                            Distance :
+                                            {{ "%.4f"|format(item.distance) }}
+                                        </small>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            {% endfor %}
+
+                            {% else %}
+
+                            {% set placeholder_names = ["Daun Salam", "Daun Sirih", "Daun Tapak Kuda", "Daun Ketapang",
+                            "Daun Jambu Biji"] %}
+                            {% set placeholder_latin = ["Syzygium polyanthum", "Piper betle", "Ipomoea pes-caprae",
+                            "Terminalia catappa", "Psidium guajava"] %}
+
+                            {% for i in range(5) %}
+
+                            <div class="col-md-4">
+
+                                <div
+                                    class="card border-0 rounded-4 shadow-sm h-100 overflow-hidden result-card result-card-placeholder">
+
+                                    <div class="position-relative">
+
+                                        <img src="{{ url_for('static', filename='images/upload.png') }}"
+                                            class="card-img-top result-img-placeholder"
+                                            style="height:220px; object-fit:cover;">
+
+                                        <span
+                                            class="badge result-badge-placeholder position-absolute top-0 start-0 m-2">
+                                            Menunggu Upload
+                                        </span>
+
+                                    </div>
+
+                                    <div class="card-body text-center">
+
+                                        <h6 class="mt-1 mb-1 fw-bold">
+                                            {{ placeholder_names[i] }}
+                                        </h6>
+
+                                        <small class="text-muted fst-italic">
+                                            {{ placeholder_latin[i] }}
+                                        </small>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            {% endfor %}
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Detail Tanaman -->
+                <div class="card border-0 shadow-sm rounded-5 mt-4">
+
+                    <div class="card-body p-4">
+
+                        <h4 class="fw-bold text-success mb-4">
+                            <span class="step-badge">3</span> Detail Informasi Tanaman
+                        </h4>
+
+                        {% if results %}
+
+                        {% set best = results[0] %}
+                        {% set plant = best.path.replace('\\','/').split('/')[-3] %}
+
+                        <span class="badge result-badge-top mb-3">
+                            Identifikasi Berhasil
+                        </span>
+
+                        <div class="row align-items-center">
+
+                            <div class="col-lg-3 text-center mb-3 mb-lg-0">
+
+                                <img src="{{ best.web_path }}" class="img-fluid rounded-4 shadow-sm detail-img"
+                                    style="max-height:180px;">
+
+                            </div>
+
+                            <div class="col-lg-9">
+
+                                <h4 class="fw-bold text-success mb-0">
+                                    {{ plant.replace('_',' ').title() }}
+                                </h4>
+
+                                <p class="text-muted fst-italic mb-3">
+                                    Kemiripan Tertinggi Ditemukan
+                                </p>
+
+                                <div class="row g-2 mb-3">
+
+                                    <div class="col-sm-6">
+                                        <div class="info-chip">
+                                            <small class="text-muted d-block">Kelas Daun</small>
+                                            <span class="fw-semibold">{{ plant }}</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6">
+                                        <div class="info-chip">
+                                            <small class="text-muted d-block">Distance</small>
+                                            <span class="fw-semibold">{{ "%.4f"|format(best.distance) }}</span>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <small class="text-muted d-block mb-2">Metode yang digunakan:</small>
+
+                                <div class="d-flex flex-wrap gap-2">
+                                    <span class="badge method-badge">HSV Histogram</span>
+                                    <span class="badge method-badge">GLCM</span>
+                                    <span class="badge method-badge">Hu Moment</span>
+                                    <span class="badge method-badge">Euclidean Distance</span>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        {% else %}
+
+                        <div class="row align-items-center">
+
+                            <div class="col-lg-3 text-center mb-3 mb-lg-0">
+
+                                <img src="{{ url_for('static', filename='images/upload.png') }}" class="img-fluid"
+                                    style="max-height:180px; opacity:.6;">
+
+                            </div>
+
+                            <div class="col-lg-9">
+
+                                <h4 class="fw-bold text-muted">
+                                    Nama Tanaman
+                                </h4>
+
+                                <p class="text-muted fst-italic">
+                                    Nama Latin
+                                </p>
+
+                                <p class="text-muted mb-0">
+                                    Informasi tanaman akan ditampilkan setelah
+                                    proses identifikasi selesai dilakukan.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+
+        <div class="loading-card">
+
+            <div class="spinner-border text-success mb-4" style="width:4rem;height:4rem;" role="status">
+            </div>
+
+            <h4 class="fw-bold text-success">
+                Sedang Menganalisis Daun...
+            </h4>
+
+            <p id="loadingText" class="text-muted">
+                Memulai proses identifikasi...
+            </p>
+
+            <div class="progress mt-4" style="height:12px;">
+
+                <div id="loadingBar" class="progress-bar progress-bar-striped progress-bar-animated bg-success"
+                    style="width:0%">
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<style>
+    /* ====== Palet & Section Background ====== */
+    .leaf-section {
+        background:
+            radial-gradient(circle at 90% 0%, rgba(45, 106, 79, 0.06), transparent 45%),
+            #FBF9F4;
+    }
+
+    .hero-card {
+        background: linear-gradient(135deg, #FFFFFF 0%, #F2F8F2 100%);
+        border: 1px solid rgba(45, 106, 79, 0.08) !important;
+    }
+
+    .eyebrow-badge {
+        display: inline-block;
+        background: #D8F3DC;
+        color: #00592E;
+        font-weight: 600;
+        font-size: .75rem;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        padding: .35rem .75rem;
+        border-radius: 999px;
+    }
+
+    .step-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #00592E;
+        color: #fff;
+        font-size: .85rem;
+        font-weight: 700;
+        margin-right: .35rem;
+        vertical-align: middle;
+    }
+
+    /* ====== Statistik Dataset ====== */
+    .stat-card {
+        background: #FFFFFF;
+        border: 1px solid rgba(45, 106, 79, 0.08) !important;
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 .75rem 1.5rem rgba(27, 67, 50, .12) !important;
+    }
+
+    .stat-card .stat-icon {
+        font-size: 1.6rem;
+        line-height: 1;
+    }
+
+    .stat-card-highlight {
+        background: linear-gradient(135deg, #00592E, #1B4332);
+        color: #fff;
+    }
+
+    .stat-card-highlight small {
+        color: rgba(255, 255, 255, .85);
+    }
+
+    /* ====== Upload ====== */
+    .upload-dropzone {
+        background: #FAFCFA;
+        border-color: #95D5B2 !important;
+        transition: border-color .2s ease, background .2s ease;
+    }
+
+    .upload-dropzone:hover {
+        border-color: #2D6A4F !important;
+        background: #F1F8F2;
+    }
+
+    .info-table td {
+        padding-top: .25rem;
+        padding-bottom: .25rem;
+    }
+
+    .info-table td:first-child {
+        color: #6c757d;
+        width: 45%;
+    }
+
+    .btn-cari {
+        background-color: #00592E;
+        border-color: #00592E;
+        font-weight: 600;
+        padding: .65rem 1rem;
+        border-radius: .75rem;
+        transition: background-color .2s ease, transform .15s ease;
+    }
+
+    .btn-cari:hover {
+        background-color: #1B4332;
+        border-color: #1B4332;
+        transform: translateY(-1px);
+    }
+
+    /* ====== Header Hasil Pencarian ====== */
+    .result-count-badge {
+        background: #D8F3DC;
+        color: #1B4332;
+        font-weight: 600;
+        font-size: .8rem;
+        padding: .5rem .9rem;
+        border-radius: 999px;
+    }
+
+    /* ====== Card Hasil Retrieval ====== */
+    .result-card {
+        border: 1px solid rgba(0, 0, 0, .06) !important;
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .result-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 1rem 1.75rem rgba(27, 67, 50, .15) !important;
+    }
+
+    .result-card-top {
+        border: 2px solid #C9A227 !important;
+    }
+
+    .result-img {
+        transition: transform .35s ease;
+    }
+
+    .result-card:hover .result-img {
+        transform: scale(1.04);
+    }
+
+    .result-badge {
+        background: #2D6A4F;
+        color: #fff;
+        font-weight: 600;
+        font-size: .72rem;
+        padding: .4rem .65rem;
+        border-radius: .5rem;
+    }
+
+    .result-badge-top {
+        background: #C9A227;
+        color: #1B4332;
+        font-weight: 700;
+        font-size: .72rem;
+        padding: .4rem .65rem;
+        border-radius: .5rem;
+    }
+
+    .result-card-placeholder {
+        opacity: .85;
+    }
+
+    .result-img-placeholder {
+        background: #F1F3F1;
+        opacity: .55;
+    }
+
+    .result-badge-placeholder {
+        background: #6c757d;
+        color: #fff;
+        font-weight: 600;
+        font-size: .72rem;
+        padding: .4rem .65rem;
+        border-radius: .5rem;
+    }
+
+    /* ====== Detail Tanaman ====== */
+    .detail-img {
+        border: 1px solid rgba(0, 0, 0, .06);
+    }
+
+    .info-chip {
+        background: #F1F8F2;
+        border: 1px solid rgba(45, 106, 79, 0.1);
+        border-radius: .75rem;
+        padding: .65rem .9rem;
+        height: 100%;
+    }
+
+    .method-badge {
+        background: #fff;
+        color: #1B4332;
+        border: 1px solid #95D5B2;
+        font-weight: 600;
+        font-size: .78rem;
+        padding: .4rem .75rem;
+        border-radius: 999px;
+    }
+
+    /* ====== Loading Overlay (tidak diubah fungsinya) ====== */
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.95);
+
+        z-index: 9999;
+
+        display: none;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .loading-card {
+        background: white;
+        padding: 40px;
+        border-radius: 25px;
+        text-align: center;
+        width: 450px;
+        max-width: 90%;
+
+        box-shadow: 0 15px 40px rgba(0, 0, 0, .1);
+    }
+
+    /* ====== Responsif ====== */
+    @media (max-width: 991.98px) {
+        .hero-card .col-lg-8 .d-flex {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .hero-card .flex-shrink-0 {
+            margin: 0 0 1rem 0 !important;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .stat-card .card-body {
+            padding-top: 1rem !important;
+            padding-bottom: 1rem !important;
+        }
+
+        .stat-icon {
+            font-size: 1.3rem !important;
+        }
+
+        .result-badge-top,
+        .result-badge {
+            font-size: .65rem;
+            padding: .3rem .5rem;
+        }
+    }
+</style>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        const imageInput = document.getElementById('imageInput');
+        const preview = document.getElementById('preview');
+
+        imageInput.addEventListener('change', function () {
+
+            const file = this.files[0];
+
+            if (file) {
+
+                preview.src = URL.createObjectURL(file);
+
+                document.getElementById('fileName').innerText = file.name;
+                document.getElementById('fileType').innerText = file.type;
+                document.getElementById('fileSize').innerText =
+                    (file.size / 1024).toFixed(2) + ' KB';
+
+            }
+
+        });
+        const uploadForm = document.getElementById('uploadForm');
+
+        uploadForm.addEventListener('submit', function () {
+
+            const overlay = document.getElementById('loadingOverlay');
+            const bar = document.getElementById('loadingBar');
+            const text = document.getElementById('loadingText');
+
+            overlay.style.display = 'flex';
+
+            let progress = 0;
+
+            const messages = [
+                "Membaca gambar...",
+                "Mengekstraksi fitur warna...",
+                "Mengekstraksi fitur tekstur...",
+                "Mengekstraksi fitur bentuk...",
+                "Menghitung kemiripan...",
+                "Menyiapkan hasil..."
+            ];
+
+            let step = 0;
+
+            const interval = setInterval(() => {
+
+                progress += 15;
+
+                if (progress <= 95) {
+                    bar.style.width = progress + '%';
+                }
+
+                if (step < messages.length) {
+                    text.innerText = messages[step];
+                    step++;
+                }
+
+            }, 600);
+
+        });
+    });
+</script>
+
+{% endblock %}
